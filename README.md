@@ -5,6 +5,11 @@ Web-based library management system developed for **CMPE341 – Database Design 
 reservations and fines. Data is stored in **PostgreSQL 16**; the web interface is written in
 **Python / Flask**.
 
+## Live deployment
+
+The app is deployed and reachable at **http://librarymanagementsystem.xyz** (and http://13.60.98.135).
+Use the same test accounts listed below.
+
 ## Quick start (Docker)
 
 Requirements: Docker Desktop (Windows / macOS) or Docker Engine + Compose plugin (Linux).
