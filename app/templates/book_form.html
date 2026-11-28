@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field, select %}
+{% block title %}{{ 'Edit book' if edit else 'Add book' }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Edit book' if edit else 'Add book' }}</h1></div>
+<form method="post" class="card form-grid">
+  {{ csrf() }}
+  {% if edit %}<label class="field"><span>ISBN</span><input value="{{ isbn }}" disabled></label>
+  {% else %}{{ field('isbn', 'ISBN-13', book.isbn, required=True, attrs='pattern="[0-9]{13}" title="13 digits"') }}{% endif %}
+  {{ field('title', 'Title', book.title, required=True) }}
+  {{ field('publication_year', 'Publication year', book.publication_year, type='number', attrs='min="1450" max="2100"') }}
+  {{ field('edition', 'Edition', book.edition or 1, type='number', attrs='min="1"') }}
+  {{ field('page_count', 'Pages', book.page_count, type='number', attrs='min="1"') }}
+  {{ field('language', 'Language', book.language or 'English') }}
+  {{ select('publisher_id', 'Publisher', publishers, book.publisher_id, required=True, blank='— select —') }}
+  {{ select('category_id', 'Category', categories, book.category_id, required=True, blank='— select —') }}
+  <label class="field span2"><span>Authors (Ctrl/Cmd-click to select several)</span>
+    <select name="authors" multiple size="8">
+      {% for a in authors %}<option value="{{ a.id }}" {% if a.id in selected %}selected{% endif %}>{{ a.name }}</option>{% endfor %}
+    </select></label>
+  <div class="actions span2"><button class="btn primary">Save</button>
+    <a class="btn ghost" href="{{ url_for('book_detail', isbn=isbn) if edit else url_for('books') }}">Cancel</a></div>
+</form>
+{% endblock %}

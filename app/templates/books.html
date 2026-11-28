@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "_macros.html" import select %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Books</h1><a class="btn primary" href="{{ url_for('book_new') }}">+ Add book</a></div>
+<form class="filters card" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search title, ISBN or author…">
+  <select name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.id }}" {% if c.id|string == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button class="btn">Search</button>
+</form>
+<div class="card">
+<table><thead><tr><th>Title</th><th>Authors</th><th>Category</th><th>Publisher</th><th>Year</th><th>Available</th></tr></thead>
+<tbody>{% for b in books %}
+<tr><td><a href="{{ url_for('book_detail', isbn=b.isbn) }}">{{ b.title }}</a><div class="muted small">{{ b.isbn }}</div></td>
+    <td>{{ b.authors }}</td><td>{{ b.category }}</td><td>{{ b.publisher }}</td><td>{{ b.publication_year or '' }}</td>
+    <td><span class="badge {{ 'b-available' if b.available > 0 else 'b-on_loan' }}">{{ b.available }} / {{ b.copies }}</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No books found.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import post_button, badge %}
+{% block title %}{{ member.first_name }} {{ member.last_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ member.first_name }} {{ member.last_name }} {{ badge(member.status) }}</h1>
+<div><a class="btn" href="{{ url_for('member_edit', member_id=member.member_id) }}">Edit</a>
+{% if is_admin %}{{ post_button(url_for('member_delete', member_id=member.member_id), 'Delete', 'btn danger', 'Delete this member?') }}{% endif %}</div></div>
+<div class="card details">
+  <div><span>E-mail</span>{{ member.email }}</div><div><span>Phone</span>{{ member.phone or '—' }}</div>
+  <div><span>Address</span>{{ member.address or '—' }}</div><div><span>Type</span>{{ member.member_type }}</div>
+  <div><span>Max loans</span>{{ member.max_loans }}</div><div><span>Member since</span>{{ member.membership_date }}</div>
+</div>
+<div class="card"><h2>Loan history</h2>
+<table><thead><tr><th>#</th><th>Book</th><th>Barcode</th><th>Loan date</th><th>Due date</th><th>Returned</th><th></th></tr></thead><tbody>
+{% for l in loans %}<tr class="{{ 'row-danger' if l.overdue }}"><td>{{ l.loan_id }}</td><td>{{ l.title }}</td><td>{{ l.barcode }}</td><td>{{ l.loan_date }}</td><td>{{ l.due_date }}</td>
+<td>{{ l.return_date or ('OVERDUE' if l.overdue else '—') }}</td>
+<td>{% if not l.return_date %}{{ post_button(url_for('loan_return', loan_id=l.loan_id), 'Return', 'btn small primary', extra='<input type="hidden" name="back" value="' ~ request.path ~ '">') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No loans.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2>Fines</h2>
+<table><thead><tr><th>#</th><th>Book</th><th>Type</th><th>Amount</th><th>Issued</th><th>Paid</th><th></th></tr></thead><tbody>
+{% for f in fines %}<tr><td>{{ f.fine_id }}</td><td>{{ f.title }}</td><td>{{ f.fine_type }}</td><td>{{ '%.2f'|format(f.amount|float) }} TL</td><td>{{ f.issue_date }}</td><td>{{ f.paid_date or '—' }}</td>
+<td>{% if not f.paid_date %}{{ post_button(url_for('fine_pay', fine_id=f.fine_id), 'Mark paid', 'btn small', extra='<input type="hidden" name="back" value="' ~ request.path ~ '">') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No fines.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

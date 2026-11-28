@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Edit' if item_id else 'Add' }} {{ cfg.singular }}</h1></div>
+<form method="post" class="card form-grid">{{ csrf() }}
+{% for f in cfg.fields %}{{ field(f[0], f[1], item[f[0]], type=f[2], required=f[3]) }}{% endfor %}
+<div class="actions span2"><button class="btn primary">Save</button><a class="btn ghost" href="{{ url_for('lookup_list', kind=kind) }}">Cancel</a></div>
+</form>
+{% endblock %}

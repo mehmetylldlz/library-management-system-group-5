@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <form method="post" class="card login">
+    <h1>📚 Library Management System</h1>
+    <p class="muted">CMPE341 · Staff login</p>
+    {{ csrf() }}
+    {{ field('username', 'Username', request.form.username, required=True, attrs='autofocus autocomplete="username"') }}
+    {{ field('password', 'Password', '', type='password', required=True, attrs='autocomplete="current-password"') }}
+    <button class="btn primary wide">Log in</button>
+  </form>
+</div>
+{% endblock %}

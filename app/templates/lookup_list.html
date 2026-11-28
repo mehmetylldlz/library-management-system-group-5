@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import post_button %}
+{% block title %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Catalogue · {{ cfg.title }}</h1><a class="btn primary" href="{{ url_for('lookup_form', kind=kind) }}">+ Add {{ cfg.singular }}</a></div>
+<div class="tabs">{% for k in ['authors','publishers','categories'] %}<a href="{{ url_for('lookup_list', kind=k) }}" class="{{ 'on' if k == kind }}">{{ k|capitalize }}</a>{% endfor %}</div>
+<div class="card"><table><thead><tr>{% for f in cfg.fields %}<th>{{ f[1] }}</th>{% endfor %}<th>Books</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr>{% for f in cfg.fields %}<td>{{ r[f[0]] if r[f[0]] is not none else '' }}</td>{% endfor %}<td>{{ r.books }}</td>
+<td class="nowrap"><a class="btn small" href="{{ url_for('lookup_form', kind=kind, item_id=r[cfg.pk]) }}">Edit</a>
+{% if is_admin %}{{ post_button(url_for('lookup_delete', kind=kind, item_id=r[cfg.pk]), 'Delete', 'btn small danger', 'Delete this item?') }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import badge %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Members</h1><a class="btn primary" href="{{ url_for('member_new') }}">+ Add member</a></div>
+<form class="filters card" method="get"><input name="q" value="{{ q }}" placeholder="Search name or e-mail…"><button class="btn">Search</button></form>
+<div class="card">
+<table><thead><tr><th>#</th><th>Name</th><th>E-mail</th><th>Type</th><th>Status</th><th>Open loans</th><th>Unpaid fines</th></tr></thead>
+<tbody>{% for m in members %}
+<tr><td>{{ m.member_id }}</td><td><a href="{{ url_for('member_detail', member_id=m.member_id) }}">{{ m.first_name }} {{ m.last_name }}</a></td>
+<td>{{ m.email }}</td><td>{{ m.member_type }}</td><td>{{ badge(m.status) }}</td><td>{{ m.open_loans }} / {{ m.max_loans }}</td>
+<td class="{{ 'danger' if m.debt|float > 0 }}">{{ '%.2f'|format(m.debt|float) }} TL</td></tr>
+{% else %}<tr><td colspan="7" class="muted">No members found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

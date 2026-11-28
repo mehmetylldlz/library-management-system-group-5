@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import post_button, badge %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Staff accounts</h1><a class="btn primary" href="{{ url_for('staff_form') }}">+ Add staff</a></div>
+<div class="card"><table><thead><tr><th>#</th><th>Name</th><th>Username</th><th>E-mail</th><th>Role</th><th>Active</th><th>Loans processed</th><th></th></tr></thead><tbody>
+{% for s in staff %}<tr><td>{{ s.staff_id }}</td><td>{{ s.first_name }} {{ s.last_name }}</td><td>{{ s.username }}</td><td>{{ s.email }}</td>
+<td>{{ badge(s.role) }}</td><td>{{ 'Yes' if s.is_active else 'No' }}</td><td>{{ s.loans }}</td>
+<td class="nowrap"><a class="btn small" href="{{ url_for('staff_form', staff_id=s.staff_id) }}">Edit</a>
+{% if s.staff_id != g.user.staff_id %}{{ post_button(url_for('staff_delete', staff_id=s.staff_id), 'Delete', 'btn small danger', 'Delete this account?') }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<p class="muted small">Passwords are never stored in plain text; only salted scrypt hashes are kept in the <code>staff.password_hash</code> column.</p></div>
+{% endblock %}

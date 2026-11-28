@@ -1,0 +1,32 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(name, label, value=None, type="text", required=False, attrs="") %}
+<label class="field">
+  <span>{{ label }}{% if required %} <b class="req">*</b>{% endif %}</span>
+  <input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}"
+         {% if required %}required{% endif %} {{ attrs|safe }}>
+</label>
+{% endmacro %}
+
+{% macro select(name, label, items, selected=None, required=False, blank=None) %}
+<label class="field">
+  <span>{{ label }}{% if required %} <b class="req">*</b>{% endif %}</span>
+  <select name="{{ name }}" {% if required %}required{% endif %}>
+    {% if blank is not none %}<option value="">{{ blank }}</option>{% endif %}
+    {% for it in items %}
+      {% set v = it.id if it.id is defined else it %}
+      {% set t = it.name if it.name is defined else it %}
+      <option value="{{ v }}" {% if selected is not none and v|string == selected|string %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+{% macro post_button(action, label, cls="btn", confirm=None, extra="") %}
+<form method="post" action="{{ action }}" class="inline"
+      {% if confirm %}onsubmit="return confirm('{{ confirm }}')"{% endif %}>
+  {{ csrf() }}{{ extra|safe }}<button class="{{ cls }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro badge(value) %}<span class="badge b-{{ value|lower }}">{{ value }}</span>{% endmacro %}

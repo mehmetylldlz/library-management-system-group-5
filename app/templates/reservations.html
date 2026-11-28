@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, post_button, select, badge %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reservations</h1></div>
+<form method="post" action="{{ url_for('reservation_new') }}" class="card filters">{{ csrf() }}
+  <select name="member_id" required><option value="">— member —</option>{% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}</select>
+  <select name="isbn" required><option value="">— book —</option>{% for b in books %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select>
+  <button class="btn primary">+ Reserve</button></form>
+<div class="card">
+<table><thead><tr><th>#</th><th>Member</th><th>Book</th><th>Available copies</th><th>Reserved</th><th>Expires</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in reservations %}<tr><td>{{ r.reservation_id }}</td><td>{{ r.member }}</td><td>{{ r.title }}</td><td>{{ r.available }}</td>
+<td>{{ r.reservation_date }}</td><td>{{ r.expiry_date }}</td><td>{{ badge(r.status) }}</td>
+<td class="nowrap"><form method="post" action="{{ url_for('reservation_status', reservation_id=r.reservation_id) }}" class="inline">{{ csrf() }}
+  <select name="status">{% for s in ['WAITING','READY','FULFILLED','CANCELLED'] %}<option {% if s == r.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button class="btn small">Update</button></form>
+  {% if is_admin %}{{ post_button(url_for('reservation_delete', reservation_id=r.reservation_id), 'Delete', 'btn small danger', 'Delete this reservation?') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No reservations.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

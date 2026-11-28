@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Dashboard</h1>
+  <div><a class="btn primary" href="{{ url_for('loan_new') }}">+ New loan</a></div></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.titles }}</b><span>Titles</span></div>
+  <div class="stat"><b>{{ stats.available }} / {{ stats.copies }}</b><span>Copies available</span></div>
+  <div class="stat"><b>{{ stats.members }}</b><span>Active members</span></div>
+  <div class="stat"><b>{{ stats.open_loans }}</b><span>Open loans</span></div>
+  <div class="stat warn"><b>{{ stats.overdue }}</b><span>Overdue loans</span></div>
+  <div class="stat"><b>{{ '%.2f'|format(stats.unpaid|float) }} TL</b><span>Unpaid fines</span></div>
+</div>
+<div class="card">
+  <h2>Overdue loans</h2>
+  {% if overdue %}
+  <table><thead><tr><th>Loan</th><th>Member</th><th>Book</th><th>Barcode</th><th>Due date</th><th>Days late</th></tr></thead>
+  <tbody>{% for r in overdue %}
+    <tr><td>#{{ r.loan_id }}</td><td><a href="{{ url_for('member_detail', member_id=r.member_id) }}">{{ r.member }}</a></td>
+        <td>{{ r.title }}</td><td>{{ r.barcode }}</td><td>{{ r.due_date }}</td><td class="danger">{{ r.days }}</td></tr>
+  {% endfor %}</tbody></table>
+  {% else %}<p class="muted">No overdue loans. 🎉</p>{% endif %}
+</div>
+{% endblock %}

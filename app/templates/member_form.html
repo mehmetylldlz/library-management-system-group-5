@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field, select %}
+{% block title %}{{ 'Edit member' if edit else 'Add member' }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Edit member' if edit else 'Add member' }}</h1></div>
+<form method="post" class="card form-grid">{{ csrf() }}
+  {{ field('first_name', 'First name', member.first_name, required=True) }}
+  {{ field('last_name', 'Last name', member.last_name, required=True) }}
+  {{ field('email', 'E-mail', member.email, type='email', required=True) }}
+  {{ field('phone', 'Phone', member.phone) }}
+  {{ field('address', 'Address', member.address) }}
+  {{ select('member_type', 'Member type', ['STUDENT','ACADEMIC','PUBLIC'], member.member_type, required=True) }}
+  {{ field('max_loans', 'Max. simultaneous loans', member.max_loans or 3, type='number', attrs='min="1" max="20"') }}
+  {{ select('status', 'Status', ['ACTIVE','SUSPENDED','EXPIRED'], member.status) }}
+  <div class="actions span2"><button class="btn primary">Save</button>
+  <a class="btn ghost" href="{{ url_for('member_detail', member_id=member_id) if edit else url_for('members') }}">Cancel</a></div>
+</form>
+{% endblock %}

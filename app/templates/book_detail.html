@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, post_button, badge %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ book.title }}</h1>
+  <div><a class="btn" href="{{ url_for('book_edit', isbn=book.isbn) }}">Edit</a>
+  {% if is_admin %}{{ post_button(url_for('book_delete', isbn=book.isbn), 'Delete', 'btn danger', 'Delete this book and all its copies?') }}{% endif %}</div></div>
+<div class="card details">
+  <div><span>ISBN</span>{{ book.isbn }}</div>
+  <div><span>Authors</span>{{ authors|map(attribute='name')|join(', ') or '—' }}</div>
+  <div><span>Publisher</span>{{ book.publisher }}</div>
+  <div><span>Category</span>{{ book.category }}</div>
+  <div><span>Year / Edition</span>{{ book.publication_year or '—' }} / {{ book.edition }}</div>
+  <div><span>Pages / Language</span>{{ book.page_count or '—' }} / {{ book.language }}</div>
+</div>
+<div class="card">
+  <h2>Copies</h2>
+  <table><thead><tr><th>Barcode</th><th>Shelf</th><th>Condition</th><th>Status</th><th>Borrower</th><th></th></tr></thead>
+  <tbody>{% for c in copies %}
+  <tr>
+    <td>{{ c.barcode }}<form method="post" action="{{ url_for('copy_update', copy_id=c.copy_id) }}" id="cf{{ c.copy_id }}">{{ csrf() }}</form></td>
+    <td><input form="cf{{ c.copy_id }}" name="shelf_location" value="{{ c.shelf_location }}" class="narrow"></td>
+    <td><select form="cf{{ c.copy_id }}" name="condition">{% for s in ['NEW','GOOD','WORN','DAMAGED'] %}<option {% if s == c.condition %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></td>
+    <td>{% if c.status == 'ON_LOAN' %}{{ badge(c.status) }}<input type="hidden" form="cf{{ c.copy_id }}" name="status" value="ON_LOAN">
+        {% else %}<select form="cf{{ c.copy_id }}" name="status">{% for s in ['AVAILABLE','REPAIR','LOST'] %}<option {% if s == c.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>{% endif %}</td>
+    <td>{% if c.borrower %}{{ c.borrower }} <span class="muted small">(due {{ c.due_date }})</span>{% endif %}</td>
+    <td class="nowrap"><button form="cf{{ c.copy_id }}" class="btn small">Update</button>
+      {% if c.status == 'AVAILABLE' %}<a class="btn small primary" href="{{ url_for('loan_new', copy_id=c.copy_id) }}">Lend</a>{% endif %}
+      {% if is_admin %}{{ post_button(url_for('copy_delete', copy_id=c.copy_id), 'Delete', 'btn small danger', 'Delete this copy?') }}{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">No copies yet.</td></tr>{% endfor %}</tbody></table>
+  <form method="post" action="{{ url_for('copy_new', isbn=book.isbn) }}" class="filters">
+    {{ csrf() }}<input name="barcode" placeholder="Barcode (e.g. BC-0100)" required>
+    <input name="shelf_location" placeholder="Shelf (e.g. CS-A1)" required>
+    <select name="condition"><option>NEW</option><option>GOOD</option><option>WORN</option></select>
+    <button class="btn primary">+ Add copy</button></form>
+</div>
+{% if reservations %}<div class="card"><h2>Open reservations</h2>
+<table><thead><tr><th>Member</th><th>Reserved on</th><th>Expires</th><th>Status</th></tr></thead><tbody>
+{% for r in reservations %}<tr><td>{{ r.member }}</td><td>{{ r.reservation_date }}</td><td>{{ r.expiry_date }}</td><td>{{ badge(r.status) }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% endblock %}

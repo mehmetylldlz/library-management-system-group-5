@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_macros.html" import post_button %}
+{% block title %}Loans{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Loans</h1><a class="btn primary" href="{{ url_for('loan_new') }}">+ New loan</a></div>
+<div class="tabs">{% for k, label in [('open','Open'),('overdue','Overdue'),('returned','Returned'),('all','All')] %}
+<a href="{{ url_for('loans', view=k) }}" class="{{ 'on' if view == k }}">{{ label }}</a>{% endfor %}</div>
+<div class="card">
+<table><thead><tr><th>#</th><th>Member</th><th>Book</th><th>Barcode</th><th>Loan date</th><th>Due date</th><th>Returned</th><th>Staff</th><th></th></tr></thead><tbody>
+{% for l in loans %}<tr class="{{ 'row-danger' if l.overdue }}">
+<td>{{ l.loan_id }}</td><td><a href="{{ url_for('member_detail', member_id=l.member_id) }}">{{ l.member }}</a></td>
+<td><a href="{{ url_for('book_detail', isbn=l.isbn) }}">{{ l.title }}</a></td><td>{{ l.barcode }}</td><td>{{ l.loan_date }}</td>
+<td>{{ l.due_date }}{% if l.overdue %} <span class="danger small">({{ l.days_overdue }} d late)</span>{% endif %}</td>
+<td>{{ l.return_date or '—' }}</td><td>{{ l.staff or '—' }}</td>
+<td class="nowrap">{% if not l.return_date %}
+  {{ post_button(url_for('loan_return', loan_id=l.loan_id), 'Return', 'btn small primary') }}
+  {{ post_button(url_for('loan_extend', loan_id=l.loan_id), '+7 days', 'btn small') }}{% endif %}
+  {% if is_admin %}{{ post_button(url_for('loan_delete', loan_id=l.loan_id), 'Delete', 'btn small danger', 'Delete this loan record (and its fines)?') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No loans in this view.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field, select %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ 'Edit' if staff_id else 'Add' }} staff account</h1></div>
+<form method="post" class="card form-grid">{{ csrf() }}
+  {{ field('first_name', 'First name', person.first_name, required=True) }}
+  {{ field('last_name', 'Last name', person.last_name, required=True) }}
+  {{ field('email', 'E-mail', person.email, type='email', required=True) }}
+  {% if staff_id %}<label class="field"><span>Username</span><input value="{{ person.username }}" disabled></label>
+  {% else %}{{ field('username', 'Username', person.username, required=True) }}{% endif %}
+  {{ select('role', 'Role', ['LIBRARIAN','ADMIN'], person.role, required=True) }}
+  {{ field('password', 'New password' if staff_id else 'Password', '', type='password', required=not staff_id, attrs='minlength="6" autocomplete="new-password"' + (' placeholder="leave empty to keep"' if staff_id else '')) }}
+  {% if staff_id %}<label class="field check"><input type="checkbox" name="is_active" {% if person.is_active %}checked{% endif %}> <span>Account active</span></label>{% endif %}
+  <div class="actions span2"><button class="btn primary">Save</button><a class="btn ghost" href="{{ url_for('staff') }}">Cancel</a></div>
+</form>
+{% endblock %}

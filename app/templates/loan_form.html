@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, field, select %}
+{% block title %}New loan{% endblock %}
+{% block content %}
+<div class="page-head"><h1>New loan</h1></div>
+<form method="post" class="card form-grid">{{ csrf() }}
+  {{ select('member_id', 'Member (active only)', members, form.member_id, required=True, blank='— select member —') }}
+  {{ select('copy_id', 'Available copy', copies, form.copy_id or preselect_copy, required=True, blank='— select copy —') }}
+  {{ field('due_date', 'Due date', form.due_date or default_due, type='date', required=True) }}
+  <p class="muted span2">The database checks that the copy is available, the member is active and the member's loan limit is not exceeded.</p>
+  <div class="actions span2"><button class="btn primary">Register loan</button><a class="btn ghost" href="{{ url_for('loans') }}">Cancel</a></div>
+</form>
+{% endblock %}

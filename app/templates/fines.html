@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, post_button, select, field %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Fines</h1></div>
+<div class="tabs">{% for k, label in [('unpaid','Unpaid'),('paid','Paid'),('all','All')] %}
+<a href="{{ url_for('fines', view=k) }}" class="{{ 'on' if view == k }}">{{ label }}</a>{% endfor %}</div>
+<div class="card">
+<table><thead><tr><th>#</th><th>Member</th><th>Book</th><th>Type</th><th>Amount</th><th>Issued</th><th>Paid</th><th></th></tr></thead><tbody>
+{% for f in fines %}<tr><td>{{ f.fine_id }}</td><td><a href="{{ url_for('member_detail', member_id=f.member_id) }}">{{ f.member }}</a></td><td>{{ f.title }}</td>
+<td>{{ f.fine_type }}</td><td>{{ '%.2f'|format(f.amount|float) }} TL</td><td>{{ f.issue_date }}</td><td>{{ f.paid_date or '—' }}</td>
+<td class="nowrap">{% if not f.paid_date %}{{ post_button(url_for('fine_pay', fine_id=f.fine_id), 'Mark paid', 'btn small primary') }}{% endif %}
+{% if is_admin %}{{ post_button(url_for('fine_delete', fine_id=f.fine_id), 'Delete', 'btn small danger', 'Delete this fine?') }}{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">No fines in this view.</td></tr>{% endfor %}</tbody></table></div>
+<form method="post" action="{{ url_for('fine_new') }}" class="card form-grid">{{ csrf() }}
+  <h2 class="span2">Add a fine (damage / lost book)</h2>
+  {{ select('loan_id', 'Loan', loans, required=True, blank='— select loan —') }}
+  {{ select('fine_type', 'Type', ['DAMAGE','LOST','LATE'], required=True) }}
+  {{ field('amount', 'Amount (TL)', '', type='number', required=True, attrs='step="0.01" min="0.01"') }}
+  <div class="actions"><button class="btn primary">+ Add fine</button></div>
+</form>
+{% endblock %}
