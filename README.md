@@ -7,7 +7,7 @@ reservations and fines. Data is stored in **PostgreSQL 16**; the web interface i
 
 ## Live deployment
 
-The app is deployed and reachable at **http://librarymanagementsystem.xyz** (and http://13.60.98.135).
+The app is deployed and reachable at **http://cmpe341librarysystem.xyz** (and http://13.60.53.176).
 Use the same test accounts listed below.
 
 ## Quick start (Docker)
